@@ -15,6 +15,8 @@ import json
 import requests
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
+
+load_dotenv()
 from collections import defaultdict
 
 # Import the player database system
@@ -82,7 +84,9 @@ VPN_ALERT_CHANNEL = None
 # =============================================================================
 
 # Get your free API key at: https://ipgeolocation.io/signup
-IPGEO_API_KEY = "aa519b371cdb46fc869e690cbba6e25c"  # ipgeolocation.io API key (1000 free requests/day)
+# Set IPGEOLOCATION_API_KEY in the environment or a local .env file (see .env.example).
+# No hardcoded fallback: the bot refuses to start without it (see __main__ below).
+IPGEO_API_KEY = os.getenv("IPGEOLOCATION_API_KEY")
 
 # Initialize player database (after IPGEO_API_KEY is defined)
 DB_PATH = "/srv/armareforger/Skeeters_Clanker/data/players.db"
@@ -2072,8 +2076,13 @@ async def db_alerts(interaction: discord.Interaction, limit: int = 10):
 if __name__ == "__main__":
     load_dotenv()
     token = os.getenv('DISCORD_BOT_TOKEN')
-    if not token:
-        print("ERROR: DISCORD_BOT_TOKEN not found!")
-        print("Set it with: export DISCORD_BOT_TOKEN=your_token_here")
+    missing = [name for name, value in (
+        ('DISCORD_BOT_TOKEN', token),
+        ('IPGEOLOCATION_API_KEY', os.getenv('IPGEOLOCATION_API_KEY')),
+    ) if not value]
+    if missing:
+        print("ERROR: required environment variable(s) not set: " + ", ".join(missing))
+        print("Copy .env.example to .env and fill in your own values, or export them in your shell.")
+        print("Never commit real tokens/keys to git.")
         exit(1)
     bot.run(token)

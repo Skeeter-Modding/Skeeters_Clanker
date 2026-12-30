@@ -13,8 +13,13 @@ import gc
 import os
 from datetime import datetime
 from collections import deque
+from dotenv import load_dotenv
 
-WEBHOOK_URL = 'https://discord.com/api/webhooks/1452426838423900190/7q3iAx6EK3SFGeYRTotr9tv1Zm_m0AW6E7D-8FiE4WFhWFepED_AWdUy57pRXWBKFati'
+load_dotenv()
+
+# Set DISCORD_WEBHOOK_URL in the environment or a local .env file (see .env.example).
+# No hardcoded fallback: the monitor refuses to start without it.
+WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL")
 CHECK_INTERVAL = 30
 LOG_SCAN_LINES = 100
 ALERT_COOLDOWN = 300
@@ -78,6 +83,10 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 def send_webhook(title, description, color=0xFF0000, fields=None, server_name=None):
+    if not WEBHOOK_URL:
+        logger.error("DISCORD_WEBHOOK_URL is not set; cannot send webhook alert. "
+                     "Copy .env.example to .env and set your own webhook URL.")
+        return
     embed = {"title": title, "description": description, "color": color, 
              "timestamp": datetime.utcnow().isoformat(), "footer": {"text": "Skeeters Crash Monitor"}}
     if fields:
@@ -343,4 +352,11 @@ def monitor_servers():
             time.sleep(CHECK_INTERVAL)
 
 if __name__ == "__main__":
+    if not WEBHOOK_URL:
+        raise SystemExit(
+            "ERROR: DISCORD_WEBHOOK_URL is not set. "
+            "Copy .env.example to .env and set your own webhook URL, "
+            "or export DISCORD_WEBHOOK_URL in your shell. "
+            "Never commit a real webhook URL to git."
+        )
     monitor_servers()
