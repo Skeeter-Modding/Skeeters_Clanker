@@ -9,7 +9,7 @@ Discord bot and crash monitor for Triple Threat Tactical Arma Reforger servers.
 | `bot.py` | Discord bot with slash commands for server management |
 | `crash_monitor.py` | Standalone crash/packet loss/disconnect monitor (webhook alerts) |
 | `requirements.txt` | Python dependencies |
-| `.env.example` | Bot token template |
+| `.env.example` | Template for required environment variables (copy to `.env`) |
 
 ## Current Server Configuration
 
@@ -21,8 +21,20 @@ Discord bot and crash monitor for Triple Threat Tactical Arma Reforger servers.
 
 ⚠️ **Container IDs change when containers are recreated!** Update both `bot.py` and `crash_monitor.py` when this happens.
 
-## Deployment
+## Configuration (secrets)
 
+All secrets are read from environment variables (or a local `.env` file, which is
+git-ignored). Copy `.env.example` to `.env` and fill in your own values:
+
+- `DISCORD_BOT_TOKEN` — Discord bot token (bot.py)
+- `DISCORD_WEBHOOK_URL` — Discord webhook URL (crash_monitor.py)
+- `IPGEOLOCATION_API_KEY` — ipgeolocation.io API key (bot.py / auto_monitor.py)
+
+The programs refuse to start if a required variable is missing. **Never commit
+real tokens, webhook URLs, or API keys to git** — if one is ever committed,
+rotate/reset it immediately; deleting the file does not remove it from git history.
+
+## Deployment
 ### 1. Upload Files
 Upload to `/srv/armareforger/Skeeters_Clanker/` via WinSCP
 
@@ -34,7 +46,7 @@ pip install -r requirements.txt --break-system-packages
 ### 3. Start the Discord Bot
 ```bash
 cd /srv/armareforger/Skeeters_Clanker
-export DISCORD_BOT_TOKEN=MTQ0OTg2Mzc3OTEwOTMxMDUwNA.G9ixpY.EBj6JGb4PttlmHs3SBm_2USWzBar86JJ_crpGE
+cp .env.example .env   # then edit .env and fill in your own values
 nohup python3 bot.py > bot_output.log 2>&1 &
 ```
 

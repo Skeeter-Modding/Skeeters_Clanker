@@ -8,6 +8,9 @@ import sys
 import time
 import os
 from collections import deque
+from dotenv import load_dotenv
+
+load_dotenv()
 
 sys.path.insert(0, '/srv/armareforger/player_database')
 from player_database import PlayerDatabase
@@ -15,7 +18,9 @@ from player_log_monitor import PlayerLogMonitor
 
 # Configuration
 DB_PATH = "/srv/armareforger/Skeeters_Clanker/data/players.db"
-API_KEY = "aa519b371cdb46fc869e690cbba6e25c"
+# Set IPGEOLOCATION_API_KEY in the environment or a local .env file (see .env.example).
+# No hardcoded fallback: this script refuses to start without it.
+API_KEY = os.getenv("IPGEOLOCATION_API_KEY")
 
 # Your server log paths
 LOG_PATHS = {
@@ -126,6 +131,13 @@ def monitor_logs_continuously(monitor):
         print("\n\n⚠️ Stopping monitor...")
 
 if __name__ == "__main__":
+    if not API_KEY:
+        raise SystemExit(
+            "ERROR: IPGEOLOCATION_API_KEY is not set. "
+            "Copy .env.example to .env and set your own API key, "
+            "or export IPGEOLOCATION_API_KEY in your shell. "
+            "Never commit a real API key to git."
+        )
     print("""
 ╔════════════════════════════════════════════════════════════╗
 ║  Automatic Player Database Monitor                        ║
